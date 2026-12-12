@@ -1,0 +1,132 @@
+<?xml version="1.0" encoding="utf-8"?>
+<customUI xmlns="http://schemas.microsoft.com/office/2006/01/customui">
+  <ribbon>
+    <tabs>
+      <tab id="tab_firma_clientes" label="Firma y Clientes">
+        <group id="pnl_empresas" label="Empresas Clientes">
+          <button id="btn_selector_empresa" label="Selector&#10;Empresa" size="large" onAction="on_btn_selector_empresa" imagePath="assets/icons/domain.svg"/>
+          <button id="btn_ficha_clientes" label="Ficha Maestro&#10;Clientes" size="large" onAction="on_btn_ficha_clientes" imagePath="assets/icons/card-account-details.svg"/>
+          <button id="btn_carteras_clientes" label="Carteras por Contador" onAction="on_btn_carteras_clientes" imagePath="assets/icons/account-group.svg"/>
+        </group>
+        <group id="pnl_periodos" label="Ejercicios y Periodos">
+          <button id="btn_periodos_fiscales" label="Ejercicios&#10;Fiscales" size="large" onAction="on_btn_periodos_fiscales" imagePath="assets/icons/calendar-range.svg"/>
+          <button id="btn_cierre_mensual" label="Cierre Mensual" onAction="on_btn_cierre_mensual" imagePath="assets/icons/calendar-check.svg"/>
+          <button id="btn_cierre_anual" label="Cierre de Ejercicio" onAction="on_btn_cierre_anual" imagePath="assets/icons/lock-clock.svg"/>
+        </group>
+        <group id="pnl_agenda" label="Agenda Tributaria">
+          <button id="btn_calendario_tributario" label="Vencimientos&#10;Dígito RIF" size="large" onAction="on_btn_calendario_tributario" imagePath="assets/icons/calendar-alert.svg"/>
+          <button id="btn_centro_tareas" label="Tareas de la Firma" onAction="on_btn_centro_tareas" imagePath="assets/icons/clipboard-check.svg"/>
+        </group>
+        <group id="pnl_seguridad" label="Seguridad y Auditoría">
+          <button id="btn_gestion_usuarios" label="Usuarios&#10;y Permisos" size="large" onAction="on_btn_gestion_usuarios" imagePath="assets/icons/shield-account.svg"/>
+          <button id="btn_pista_auditoria" label="Pista de Auditoría" onAction="on_btn_pista_auditoria" imagePath="assets/icons/history.svg"/>
+          <button id="btn_bitacora_accesos" label="Bitácora de Accesos" onAction="on_btn_bitacora_accesos" imagePath="assets/icons/login-variant.svg"/>
+        </group>
+      </tab>
+      <tab id="tab_contabilidad" label="Contabilidad (VEN-NIF)">
+        <group id="pnl_plan_cuentas" label="Plan de Cuentas">
+          <button id="btn_catalogo_cuentas" label="Catálogo&#10;de Cuentas" size="large" onAction="on_btn_catalogo_cuentas" imagePath="assets/icons/file-tree.svg"/>
+          <button id="btn_plantillas_cuentas" label="Plantillas Sectoriales" onAction="on_btn_plantillas_cuentas" imagePath="assets/icons/file-copy.svg"/>
+          <button id="btn_asociacion_rubros" label="Asociar Rubros EEFF" onAction="on_btn_asociacion_rubros" imagePath="assets/icons/link-variant.svg"/>
+        </group>
+        <group id="pnl_comprobantes" label="Comprobantes y Asientos">
+          <button id="btn_asientos_contables" label="Asientos&#10;Contables" size="large" onAction="on_btn_asientos_contables" imagePath="assets/icons/book-open-variant.svg"/>
+          <button id="btn_carga_masiva" label="Carga Masiva Excel" onAction="on_btn_carga_masiva" imagePath="assets/icons/file-excel.svg"/>
+          <button id="btn_documentos_soporte" label="Documentos Soporte" onAction="on_btn_documentos_soporte" imagePath="assets/icons/paperclip.svg"/>
+        </group>
+        <group id="pnl_bimonetario" label="Multimoneda e Inflación">
+          <button id="btn_multimoneda" label="Moneda VES/USD&#10;y Dif. Cambio" size="large" onAction="on_btn_multimoneda" imagePath="assets/icons/currency-usd.svg"/>
+          <button id="btn_ajuste_inflacion" label="Ajuste Inflación&#10;(DPC-10 / INPC)" size="large" onAction="on_btn_ajuste_inflacion" imagePath="assets/icons/trending-up.svg"/>
+        </group>
+        <group id="pnl_libros_legales" label="Libros Legales">
+          <button id="btn_libro_diario" label="Libro Diario Foliado" onAction="on_btn_libro_diario" imagePath="assets/icons/book-account.svg"/>
+          <button id="btn_libro_mayor" label="Libro Mayor" onAction="on_btn_libro_mayor" imagePath="assets/icons/book-multiple.svg"/>
+          <button id="btn_balance_comprobacion" label="Balance Comprobación" onAction="on_btn_balance_comprobacion" imagePath="assets/icons/scale-balance.svg"/>
+        </group>
+        <group id="pnl_estados_financieros" label="Estados Financieros">
+          <menu id="dd_estados_financieros" label="Estados&#10;VEN-NIF" imagePath="assets/icons/chart-box.svg">
+            <button id="itm_estado_situacion" label="Estado de Situación Financiera" onAction="on_itm_estado_situacion" imagePath="assets/icons/file-chart.svg"/>
+            <button id="itm_estado_resultados" label="Estado de Resultados" onAction="on_itm_estado_resultados" imagePath="assets/icons/finance.svg"/>
+            <button id="itm_flujo_efectivo" label="Estado de Flujo del Efectivo" onAction="on_itm_flujo_efectivo" imagePath="assets/icons/cash-fast.svg"/>
+            <button id="itm_movimiento_patrimonio" label="Movimiento en el Patrimonio" onAction="on_itm_movimiento_patrimonio" imagePath="assets/icons/bank.svg"/>
+            <separator id=""/>
+            <button id="itm_notas_eeff" label="Notas a los Estados Financieros" onAction="on_itm_notas_eeff" imagePath="assets/icons/note-text.svg"/>
+            <button id="itm_consolidacion_eeff" label="Consolidación Grupos Económicos" onAction="on_itm_consolidacion_eeff" imagePath="assets/icons/lan.svg"/>
+          </menu>
+        </group>
+      </tab>
+      <tab id="tab_impuestos" label="Impuestos (SENIAT)">
+        <group id="pnl_iva" label="IVA y Libros">
+          <button id="btn_compras_ventas" label="Compras&#10;y Ventas" size="large" onAction="on_btn_compras_ventas" imagePath="assets/icons/receipt.svg"/>
+          <button id="btn_libros_iva" label="Libros Compra / Venta" onAction="on_btn_libros_iva" imagePath="assets/icons/book-open-page-variant.svg"/>
+          <button id="btn_archivo_iva_seniat" label="Archivo TXT/XML IVA" onAction="on_btn_archivo_iva_seniat" imagePath="assets/icons/file-xml-box.svg"/>
+        </group>
+        <group id="pnl_ret_iva" label="Retenciones IVA">
+          <button id="btn_retenciones_iva" label="Retenciones&#10;IVA (75%/100%)" size="large" onAction="on_btn_retenciones_iva" imagePath="assets/icons/percent-box.svg"/>
+          <button id="btn_forma30_txt" label="TXT Forma 30 SENIAT" onAction="on_btn_forma30_txt" imagePath="assets/icons/file-code.svg"/>
+        </group>
+        <group id="pnl_ret_islr" label="Retenciones ISLR">
+          <button id="btn_retenciones_islr" label="Retenciones&#10;ISLR (Dec. 1808)" size="large" onAction="on_btn_retenciones_islr" imagePath="assets/icons/file-percent.svg"/>
+          <button id="btn_comprobante_arc" label="Comprobantes AR-C" onAction="on_btn_comprobante_arc" imagePath="assets/icons/certificate.svg"/>
+          <button id="btn_xml_islr_seniat" label="XML ISLR SENIAT" onAction="on_btn_xml_islr_seniat" imagePath="assets/icons/code-tags.svg"/>
+        </group>
+        <group id="pnl_municipales_parafiscales" label="Municipales y Parafiscales">
+          <button id="btn_patente_municipal" label="Patente Municipal" onAction="on_btn_patente_municipal" imagePath="assets/icons/city.svg"/>
+          <button id="btn_aportes_parafiscales" label="IVSS, FAOV, INCES, LOD" onAction="on_btn_aportes_parafiscales" imagePath="assets/icons/account-hard-hat.svg"/>
+          <button id="btn_historial_declaraciones" label="Historial Declaraciones" onAction="on_btn_historial_declaraciones" imagePath="assets/icons/folder-check.svg"/>
+        </group>
+      </tab>
+      <tab id="tab_operaciones" label="Operaciones y Tesorería">
+        <group id="pnl_cxp" label="Cuentas por Pagar">
+          <button id="btn_proveedores" label="Proveedores&#10;(RIF / Ret.)" size="large" onAction="on_btn_proveedores" imagePath="assets/icons/truck-delivery.svg"/>
+          <button id="btn_recepcion_facturas" label="Recepción Facturas" onAction="on_btn_recepcion_facturas" imagePath="assets/icons/file-document-check.svg"/>
+          <button id="btn_ordenes_pago" label="Órdenes de Pago" onAction="on_btn_ordenes_pago" imagePath="assets/icons/cash-minus.svg"/>
+        </group>
+        <group id="pnl_cxc" label="Cuentas por Cobrar">
+          <button id="btn_clientes_cxc" label="Clientes&#10;(CxC)" size="large" onAction="on_btn_clientes_cxc" imagePath="assets/icons/account-cash.svg"/>
+          <button id="btn_facturacion_notas" label="Facturas y Notas D/C" onAction="on_btn_facturacion_notas" imagePath="assets/icons/printer-pos.svg"/>
+          <button id="btn_antiguedad_saldos" label="Antigüedad de Saldos" onAction="on_btn_antiguedad_saldos" imagePath="assets/icons/clock-alert.svg"/>
+        </group>
+        <group id="pnl_tesoreria" label="Tesorería y Bancos">
+          <button id="btn_cuentas_bancarias" label="Cuentas&#10;Bancarias" size="large" onAction="on_btn_cuentas_bancarias" imagePath="assets/icons/bank-outline.svg"/>
+          <button id="btn_movimientos_bancarios" label="Movimientos y Pago Móvil" onAction="on_btn_movimientos_bancarios" imagePath="assets/icons/cellphone-nfc.svg"/>
+          <button id="btn_conciliacion_bancaria" label="Conciliación Bancaria" onAction="on_btn_conciliacion_bancaria" imagePath="assets/icons/check-decagram.svg"/>
+          <button id="btn_caja_chica" label="Caja Chica y Arqueos" onAction="on_btn_caja_chica" imagePath="assets/icons/cash-register.svg"/>
+        </group>
+      </tab>
+      <tab id="tab_nomina" label="Nómina (LOTTT)">
+        <group id="pnl_config_nomina" label="Configuración y Cálculo">
+          <button id="btn_conceptos_salariales" label="Conceptos y&#10;Cesta Ticket" size="large" onAction="on_btn_conceptos_salariales" imagePath="assets/icons/cash-multiple.svg"/>
+          <button id="btn_procesamiento_nomina" label="Procesar&#10;Nómina" size="large" onAction="on_btn_procesamiento_nomina" imagePath="assets/icons/calculator-variant.svg"/>
+        </group>
+        <group id="pnl_pasivos_laborales" label="Pasivos Laborales (LOTTT)">
+          <button id="btn_prestaciones_sociales" label="Prestaciones&#10;Sociales" size="large" onAction="on_btn_prestaciones_sociales" imagePath="assets/icons/piggy-bank.svg"/>
+          <button id="btn_vacaciones" label="Vacaciones y Bono" onAction="on_btn_vacaciones" imagePath="assets/icons/beach.svg"/>
+          <button id="btn_utilidades" label="Utilidades (Aguinaldos)" onAction="on_btn_utilidades" imagePath="assets/icons/gift.svg"/>
+        </group>
+        <group id="pnl_entes_nomina" label="Pagos y Entes Públicos">
+          <button id="btn_recibos_txt_banco" label="Recibos y TXT Banco" onAction="on_btn_recibos_txt_banco" imagePath="assets/icons/file-send.svg"/>
+          <button id="btn_archivos_tiuna_faov" label="Archivos TIUNA y FAOV" onAction="on_btn_archivos_tiuna_faov" imagePath="assets/icons/cloud-upload.svg"/>
+          <button id="btn_reportes_mintrass" label="SISDEM / MINTRASS" onAction="on_btn_reportes_mintrass" imagePath="assets/icons/file-table.svg"/>
+        </group>
+      </tab>
+      <tab id="tab_informes_utilidades" label="Informes y Utilidades">
+        <group id="pnl_informes" label="Informes Gerenciales">
+          <button id="btn_dashboard_cliente" label="Dashboard&#10;del Cliente" size="large" onAction="on_btn_dashboard_cliente" imagePath="assets/icons/view-dashboard.svg"/>
+          <button id="btn_indicadores_financieros" label="Indicadores Financieros" onAction="on_btn_indicadores_financieros" imagePath="assets/icons/gauge.svg"/>
+          <button id="btn_auditoria_interna" label="Auditoría de Cuadres" onAction="on_btn_auditoria_interna" imagePath="assets/icons/magnify-scan.svg"/>
+          <button id="btn_exportacion_masiva" label="Exportar Excel / PDF" onAction="on_btn_exportacion_masiva" imagePath="assets/icons/export.svg"/>
+        </group>
+        <group id="pnl_tablas_oficiales" label="Tablas Oficiales">
+          <button id="btn_tasas_bcv" label="Histórico&#10;Tasas BCV" size="large" onAction="on_btn_tasas_bcv" imagePath="assets/icons/currency-usd-circle.svg"/>
+          <button id="btn_tasas_inpc" label="Índices INPC (BCV)" onAction="on_btn_tasas_inpc" imagePath="assets/icons/chart-line.svg"/>
+          <button id="btn_unidad_tributaria" label="Unidad Tributaria (UT)" onAction="on_btn_unidad_tributaria" imagePath="assets/icons/scale.svg"/>
+        </group>
+        <group id="pnl_sistema" label="Sistema">
+          <button id="btn_respaldo_restauracion" label="Respaldo y&#10;Restauración" size="large" onAction="on_btn_respaldo_restauracion" imagePath="assets/icons/database-sync.svg"/>
+          <button id="btn_cerrar_sesion" label="Cerrar&#10;Sesión" size="large" onAction="on_btn_cerrar_sesion" imagePath="assets/icons/logout.svg"/>
+        </group>
+      </tab>
+    </tabs>
+  </ribbon>
+</customUI>

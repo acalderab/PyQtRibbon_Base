@@ -1,0 +1,501 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ui version="4.0">
+ <class>RolesPermisosDialog</class>
+ <widget class="QDialog" name="RolesPermisosDialog">
+  <property name="geometry">
+   <rect>
+    <x>0</x>
+    <y>0</y>
+    <width>1150</width>
+    <height>720</height>
+   </rect>
+  </property>
+  <property name="windowTitle">
+   <string>Gestión de Usuarios, Roles y Permisos</string>
+  </property>
+  <layout class="QVBoxLayout" name="verticalLayout">
+   <property name="spacing">
+    <number>10</number>
+   </property>
+   <property name="leftMargin">
+    <number>10</number>
+   </property>
+   <property name="topMargin">
+    <number>10</number>
+   </property>
+   <property name="rightMargin">
+    <number>10</number>
+   </property>
+   <property name="bottomMargin">
+    <number>10</number>
+   </property>
+   <item>
+    <widget class="QTabWidget" name="tabWidget">
+     <property name="currentIndex">
+      <number>0</number>
+     </property>
+     <widget class="QWidget" name="tabRoles">
+      <attribute name="title">
+       <string>Roles</string>
+      </attribute>
+      <layout class="QHBoxLayout" name="horizontalLayout">
+       <item>
+        <layout class="QVBoxLayout" name="leftRolesLayout">
+         <item>
+          <widget class="QLabel" name="labelRolesExistentes">
+           <property name="text">
+            <string>Roles Existentes:</string>
+           </property>
+          </widget>
+         </item>
+         <item>
+          <widget class="QListWidget" name="listRoles"/>
+         </item>
+         <item>
+          <layout class="QHBoxLayout" name="btnRolesLayout">
+           <item>
+            <widget class="QPushButton" name="btnNewRole">
+             <property name="text">
+              <string>Nuevo Rol</string>
+             </property>
+            </widget>
+           </item>
+           <item>
+            <widget class="QPushButton" name="btnEditRole">
+             <property name="text">
+              <string>Editar</string>
+             </property>
+            </widget>
+           </item>
+           <item>
+            <widget class="QPushButton" name="btnDeleteRole">
+             <property name="text">
+              <string>Eliminar</string>
+             </property>
+            </widget>
+           </item>
+          </layout>
+         </item>
+        </layout>
+       </item>
+       <item>
+        <layout class="QVBoxLayout" name="rightRolesLayout">
+         <item>
+          <widget class="QGroupBox" name="groupRoleDetails">
+           <property name="title">
+            <string>Detalles del Rol</string>
+           </property>
+           <layout class="QFormLayout" name="formRoleLayout">
+            <item row="0" column="0">
+             <widget class="QLineEdit" name="txtRoleId">
+              <property name="visible">
+               <bool>false</bool>
+              </property>
+             </widget>
+            </item>
+            <item row="1" column="0">
+             <widget class="QLabel" name="labelNombreRol">
+              <property name="text">
+               <string>Nombre *:</string>
+              </property>
+             </widget>
+            </item>
+            <item row="1" column="1">
+             <widget class="QLineEdit" name="txtRoleNombre">
+              <property name="placeholderText">
+               <string>Nombre del rol (ej. Contador)</string>
+              </property>
+             </widget>
+            </item>
+            <item row="2" column="0">
+             <widget class="QLabel" name="labelDescRol">
+              <property name="text">
+               <string>Descripción:</string>
+              </property>
+             </widget>
+            </item>
+            <item row="2" column="1">
+             <widget class="QTextEdit" name="txtRoleDescripcion">
+              <property name="maximumHeight">
+               <number>80</number>
+              </property>
+              <property name="placeholderText">
+               <string>Descripción del rol...</string>
+              </property>
+             </widget>
+            </item>
+            <item row="3" column="1">
+             <widget class="QCheckBox" name="chkRoleSuperadmin">
+              <property name="styleSheet">
+               <string>font-weight: bold; color: #c62828;</string>
+              </property>
+              <property name="text">
+               <string>Super Administrador (acceso total sin restricciones)</string>
+              </property>
+             </widget>
+            </item>
+           </layout>
+          </widget>
+         </item>
+         <item>
+          <layout class="QHBoxLayout" name="btnFormRoleLayout">
+           <item>
+            <widget class="QPushButton" name="btnSaveRole">
+             <property name="styleSheet">
+              <string>background-color: #2e7d32; color: white; font-weight: bold; padding: 8px;</string>
+             </property>
+             <property name="text">
+              <string>Guardar Rol</string>
+             </property>
+           </widget>
+           </item>
+           <item>
+            <widget class="QPushButton" name="btnCancelRole">
+             <property name="text">
+              <string>Cancelar</string>
+             </property>
+            </widget>
+           </item>
+          </layout>
+         </item>
+         <item>
+          <spacer name="verticalSpacer">
+           <property name="orientation">
+            <enum>Qt::Vertical</enum>
+           </property>
+           <property name="sizeHint" stdset="0">
+            <size>
+             <width>20</width>
+             <height>40</height>
+            </size>
+           </property>
+          </spacer>
+         </item>
+        </layout>
+       </item>
+      </layout>
+     </widget>
+     <widget class="QWidget" name="tabPermisos">
+      <attribute name="title">
+       <string>Matriz de Permisos</string>
+      </attribute>
+      <layout class="QVBoxLayout" name="permisosLayout">
+       <item>
+        <layout class="QHBoxLayout" name="topPermisosLayout">
+         <item>
+          <widget class="QLabel" name="labelRolPermiso">
+           <property name="text">
+            <string>Rol:</string>
+           </property>
+         </widget>
+         </item>
+         <item>
+          <widget class="QComboBox" name="comboPermRole"/>
+         </item>
+         <item>
+          <spacer name="horizontalSpacerPerm">
+           <property name="orientation">
+            <enum>Qt::Horizontal</enum>
+           </property>
+           <property name="sizeHint" stdset="0">
+            <size>
+             <width>40</width>
+             <height>20</height>
+            </size>
+           </property>
+          </spacer>
+         </item>
+         <item>
+          <widget class="QLabel" name="lblPermInfo">
+           <property name="styleSheet">
+            <string>color: #666; font-style: italic;</string>
+           </property>
+           <property name="text">
+            <string/>
+           </property>
+          </widget>
+         </item>
+        </layout>
+       </item>
+       <item>
+        <widget class="QTreeWidget" name="treePermissions">
+         <column>
+          <property name="text">
+           <string>Elemento del Menú</string>
+          </property>
+         </column>
+         <column>
+          <property name="text">
+           <string>Visible</string>
+          </property>
+         </column>
+         <column>
+          <property name="text">
+           <string>Habilitado</string>
+          </property>
+         </column>
+        </widget>
+       </item>
+       <item>
+        <layout class="QHBoxLayout" name="btnPermisosLayout">
+         <item>
+          <widget class="QPushButton" name="btnExpandAll">
+           <property name="text">
+            <string>Expandir Todo</string>
+           </property>
+          </widget>
+         </item>
+         <item>
+          <widget class="QPushButton" name="btnCollapseAll">
+           <property name="text">
+            <string>Colapsar Todo</string>
+           </property>
+          </widget>
+         </item>
+         <item>
+          <spacer name="horizontalSpacerPerm2">
+           <property name="orientation">
+            <enum>Qt::Horizontal</enum>
+           </property>
+           <property name="sizeHint" stdset="0">
+            <size>
+             <width>40</width>
+             <height>20</height>
+            </size>
+           </property>
+          </spacer>
+         </item>
+         <item>
+          <widget class="QPushButton" name="btnSavePermissions">
+           <property name="styleSheet">
+            <string>background-color: #1565c0; color: white; font-weight: bold; padding: 8px 20px;</string>
+           </property>
+           <property name="text">
+            <string>Guardar Permisos del Rol</string>
+           </property>
+          </widget>
+         </item>
+        </layout>
+       </item>
+      </layout>
+     </widget>
+     <widget class="QWidget" name="tabUsuarios">
+      <attribute name="title">
+       <string>Usuarios</string>
+      </attribute>
+      <layout class="QVBoxLayout" name="usuariosLayout">
+       <item>
+        <widget class="QSplitter" name="splitterUsuarios">
+         <property name="orientation">
+          <enum>Qt::Horizontal</enum>
+         </property>
+         <widget class="QWidget" name="leftUserWidget">
+          <layout class="QVBoxLayout" name="leftUserLayout">
+           <item>
+            <widget class="QLabel" name="labelUsuariosSistema">
+             <property name="text">
+              <string>Usuarios del Sistema:</string>
+             </property>
+            </widget>
+           </item>
+           <item>
+            <widget class="QTableWidget" name="tableUsers"/>
+           </item>
+           <item>
+            <layout class="QHBoxLayout" name="btnUsersLayout">
+             <item>
+              <widget class="QPushButton" name="btnNewUser">
+               <property name="text">
+                <string>Nuevo Usuario</string>
+               </property>
+              </widget>
+             </item>
+             <item>
+              <widget class="QPushButton" name="btnEditUser">
+               <property name="text">
+                <string>Editar</string>
+               </property>
+              </widget>
+             </item>
+             <item>
+              <widget class="QPushButton" name="btnDeleteUser">
+               <property name="text">
+                <string>Eliminar</string>
+               </property>
+              </widget>
+             </item>
+            </layout>
+           </item>
+          </layout>
+         </widget>
+         <widget class="QWidget" name="rightUserWidget">
+          <layout class="QVBoxLayout" name="rightUserLayout">
+           <item>
+            <widget class="QGroupBox" name="groupUserDetails">
+             <property name="title">
+              <string>Datos del Usuario</string>
+             </property>
+             <layout class="QFormLayout" name="formUserLayout">
+              <item row="0" column="0">
+               <widget class="QLineEdit" name="txtUserId">
+                <property name="visible">
+                 <bool>false</bool>
+                </property>
+               </widget>
+              </item>
+              <item row="1" column="0">
+               <widget class="QLabel" name="labelUsername">
+                <property name="text">
+                 <string>Usuario *:</string>
+                </property>
+               </widget>
+              </item>
+              <item row="1" column="1">
+               <widget class="QLineEdit" name="txtUsername">
+                <property name="placeholderText">
+                 <string>Nombre de usuario único</string>
+                </property>
+               </widget>
+              </item>
+              <item row="2" column="0">
+               <widget class="QLabel" name="labelNombreCompleto">
+                <property name="text">
+                 <string>Nombre Completo *:</string>
+                </property>
+               </widget>
+              </item>
+              <item row="2" column="1">
+               <widget class="QLineEdit" name="txtNombreCompleto">
+                <property name="placeholderText">
+                 <string>Nombre completo del usuario</string>
+                </property>
+               </widget>
+              </item>
+              <item row="3" column="0">
+               <widget class="QLabel" name="labelPassword">
+                <property name="text">
+                 <string>Contraseña:</string>
+                </property>
+               </widget>
+              </item>
+              <item row="3" column="1">
+               <widget class="QLineEdit" name="txtPassword">
+                <property name="echoMode">
+                 <enum>QLineEdit::Password</enum>
+                </property>
+                <property name="placeholderText">
+                 <string>Deje vacío para no cambiar</string>
+                </property>
+               </widget>
+              </item>
+              <item row="4" column="0">
+               <widget class="QLabel" name="labelPasswordConfirm">
+                <property name="text">
+                 <string>Confirmar:</string>
+                </property>
+               </widget>
+              </item>
+              <item row="4" column="1">
+               <widget class="QLineEdit" name="txtPasswordConfirm">
+                <property name="echoMode">
+                 <enum>QLineEdit::Password</enum>
+                </property>
+                <property name="placeholderText">
+                 <string>Confirme la contraseña</string>
+                </property>
+               </widget>
+              </item>
+              <item row="5" column="0">
+               <widget class="QLabel" name="labelRolUser">
+                <property name="text">
+                 <string>Rol *:</string>
+                </property>
+               </widget>
+              </item>
+              <item row="5" column="1">
+               <widget class="QComboBox" name="comboUserRole"/>
+              </item>
+              <item row="6" column="1">
+               <widget class="QCheckBox" name="chkUserActivo">
+                <property name="text">
+                 <string>Usuario Activo</string>
+                </property>
+                <property name="checked">
+                 <bool>true</bool>
+                </property>
+               </widget>
+              </item>
+             </layout>
+            </widget>
+           </item>
+           <item>
+            <layout class="QHBoxLayout" name="btnFormUserLayout">
+             <item>
+              <widget class="QPushButton" name="btnSaveUser">
+               <property name="styleSheet">
+                <string>background-color: #2e7d32; color: white; font-weight: bold; padding: 8px;</string>
+               </property>
+               <property name="text">
+                <string>Guardar Usuario</string>
+               </property>
+              </widget>
+             </item>
+             <item>
+              <widget class="QPushButton" name="btnCancelUser">
+               <property name="text">
+                <string>Cancelar</string>
+               </property>
+              </widget>
+             </item>
+            </layout>
+           </item>
+           <item>
+            <spacer name="verticalSpacerUser">
+             <property name="orientation">
+              <enum>Qt::Vertical</enum>
+             </property>
+             <property name="sizeHint" stdset="0">
+              <size>
+               <width>20</width>
+               <height>40</height>
+              </size>
+             </property>
+            </spacer>
+           </item>
+          </layout>
+         </widget>
+        </widget>
+       </item>
+      </layout>
+     </widget>
+    </widget>
+   </item>
+   <item>
+    <layout class="QHBoxLayout" name="btnCloseLayout">
+     <item>
+      <spacer name="horizontalSpacerClose">
+       <property name="orientation">
+        <enum>Qt::Horizontal</enum>
+       </property>
+       <property name="sizeHint" stdset="0">
+        <size>
+         <width>40</width>
+         <height>20</height>
+        </size>
+       </property>
+      </spacer>
+     </item>
+     <item>
+      <widget class="QPushButton" name="btnClose">
+       <property name="text">
+        <string>Cerrar</string>
+       </property>
+      </widget>
+     </item>
+    </layout>
+   </item>
+  </layout>
+ </widget>
+ <resources/>
+ <connections/>
+</ui>
