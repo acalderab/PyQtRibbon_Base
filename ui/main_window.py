@@ -32,6 +32,7 @@ from PySide6.QtWidgets import (
 from pyqtribbon import RibbonBar
 
 from db.database import get_connection, hash_password, init_db
+from ui.__version__ import __version__
 from ui.config_loader import load_ribbon_structure
 from ui.login_dialog import LoginDialog
 from ui.roles_permisos_dialog import RolesPermisosDialog
@@ -67,7 +68,7 @@ class MainWindow(QMainWindow):
 
         # Aplicar permisos iniciales segun el rol del usuario
         self.aplicar_permisos_desde_usuario()
-        self.ui.statusbar.showMessage("Listo | Modo Ribbon estilo MS Office activo")
+        self.ui.statusbar.showMessage(f"PyQtRibbon_Base v{__version__} | Listo | Modo Ribbon estilo MS Office activo")
 
     @staticmethod
     def obtener_ruta_base() -> Path:
