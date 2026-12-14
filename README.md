@@ -2,7 +2,7 @@
 
 ![PyQtRibbon_Base Screenshot](assets/pyqtribbon_base.png)
 
-**PyQtRibbon_Base** es una aplicación de escritorio estilo **Microsoft Office** construida con **PySide6** y **pyqtribbon**, que implementa una interfaz de cinta de opciones (Ribbon) cargada desde un archivo XML en formato **customUI** de Microsoft Office.
+**PyQtRibbon_Base** es una aplicación de escritorio estilo **Microsoft Office** construida con **PySide6** y **pyqtribbon**. La interfaz de cinta de opciones (Ribbon) ha sido diseñada y generada utilizando la aplicación **PyQtRibbon_creator**, cargando su estructura desde un archivo XML en formato **customUI** de Microsoft Office.
 
 ---
 
