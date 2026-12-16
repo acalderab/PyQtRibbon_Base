@@ -371,23 +371,29 @@ class MainWindow(QMainWindow):
             return
 
         rol_id = self.user_data.get("rol_id")
-        if not rol_id:
-            return
-
-        conn = get_connection()
-        cur = conn.cursor()
-        cur.execute("""
-            SELECT item_id, visible, enabled
-            FROM rol_permisos_menu
-            WHERE rol_id = ?
-        """, (rol_id,))
-        filas = cur.fetchall()
-        conn.close()
+        es_superadmin = self.user_data.get("es_superadmin", 0) == 1 or rol_id == 1
 
         ids_permitidos: Set[str] = set()
-        for row in filas:
-            if row["visible"] and row["enabled"]:
-                ids_permitidos.add(row["item_id"])
+        if es_superadmin:
+            ids_permitidos.add("*")
+        else:
+            conn = get_connection()
+            cur = conn.cursor()
+            cur.execute("""
+                SELECT item_id, visible, enabled
+                FROM rol_permisos_menu
+                WHERE rol_id = ?
+            """, (rol_id,))
+            filas = cur.fetchall()
+            conn.close()
+
+            for row in filas:
+                if row["visible"] and row["enabled"]:
+                    ids_permitidos.add(row["item_id"])
+
+            # Si no hay permisos explícitos de visualización, mostrar todo (compatibilidad)
+            if not ids_permitidos:
+                ids_permitidos.add("*")
 
         self.aplicar_permisos(ids_permitidos, ocultar_sin_permiso=True)
 
