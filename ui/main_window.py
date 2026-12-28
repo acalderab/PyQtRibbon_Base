@@ -8,7 +8,7 @@ os.environ["QT_API"] = "pyside6"
 
 import sys
 from pathlib import Path
-from typing import Any, Dict, List, Optional, Set
+from typing import Any, Dict, List, Mapping, Optional, Tuple
 
 from PySide6 import QtCore, QtGui, QtWidgets, QtSvg
 from PySide6.QtCore import QEvent, QSize, Qt, QTime
@@ -32,6 +32,7 @@ from PySide6.QtWidgets import (
 from pyqtribbon import RibbonBar
 
 from db.database import get_connection, hash_password, init_db
+from db.permissions import SUPERADMIN_ONLY_ITEMS
 from ui.__version__ import __version__
 from ui.config_loader import load_ribbon_structure
 from ui.login_dialog import LoginDialog
@@ -366,43 +367,93 @@ class MainWindow(QMainWindow):
     # ------------------------------------------------------------------
     # Permisos (copiado de app_ribbon.py con mejoras)
     # ------------------------------------------------------------------
+    def _rol_es_superadmin(self, rol_id: Any) -> bool:
+        """Consulta en la BD (fuente de verdad) si el rol es superadmin."""
+        if not rol_id:
+            return False
+        conn = get_connection()
+        try:
+            fila = conn.execute(
+                "SELECT es_superadmin FROM roles WHERE id = ?",
+                (rol_id,),
+            ).fetchone()
+        finally:
+            conn.close()
+        return bool(fila and fila["es_superadmin"] == 1)
+
+    def _es_superadmin_actual(self) -> bool:
+        if not self.user_data:
+            return False
+        return self._rol_es_superadmin(self.user_data.get("rol_id"))
+
+    def _cargar_permisos_rol(
+        self, rol_id: Any
+    ) -> Optional[Dict[str, Tuple[bool, bool]]]:
+        """Devuelve {item_id: (visible, enabled)} o None para acceso total.
+
+        Un rol sin filas (o con elementos ausentes) queda denegado por defecto.
+        Solo ``roles.es_superadmin == 1`` concede acceso total; no se deduce del
+        id numérico del rol ni de filas comodín.
+        """
+        conn = get_connection()
+        try:
+            rol = conn.execute(
+                "SELECT es_superadmin FROM roles WHERE id = ?",
+                (rol_id,),
+            ).fetchone()
+            if rol is None:
+                return {}
+            if rol["es_superadmin"] == 1:
+                return None
+            filas = conn.execute(
+                """
+                SELECT item_id, visible, enabled
+                FROM rol_permisos_menu
+                WHERE rol_id = ?
+                """,
+                (rol_id,),
+            ).fetchall()
+        finally:
+            conn.close()
+
+        return {
+            fila["item_id"]: (bool(fila["visible"]), bool(fila["enabled"]))
+            for fila in filas
+        }
+
     def aplicar_permisos_desde_usuario(self):
         if not self.user_data:
             return
 
         rol_id = self.user_data.get("rol_id")
-        es_superadmin = self.user_data.get("es_superadmin", 0) == 1 or rol_id == 1
+        if not rol_id:
+            # Sin rol no hay privilegios: nunca conceder acceso total.
+            self.aplicar_permisos({})
+            return
 
-        ids_permitidos: Set[str] = set()
-        if es_superadmin:
-            ids_permitidos.add("*")
-        else:
-            conn = get_connection()
-            cur = conn.cursor()
-            cur.execute("""
-                SELECT item_id, visible, enabled
-                FROM rol_permisos_menu
-                WHERE rol_id = ?
-            """, (rol_id,))
-            filas = cur.fetchall()
-            conn.close()
-
-            for row in filas:
-                if row["visible"] and row["enabled"]:
-                    ids_permitidos.add(row["item_id"])
-
-            # Si no hay permisos explícitos de visualización, mostrar todo (compatibilidad)
-            if not ids_permitidos:
-                ids_permitidos.add("*")
-
-        self.aplicar_permisos(ids_permitidos, ocultar_sin_permiso=True)
+        self.aplicar_permisos(self._cargar_permisos_rol(rol_id))
 
     def aplicar_permisos(
-            self, ids_permitidos: Set[str], ocultar_sin_permiso: bool = False
-        ):
-        es_admin = "*" in ids_permitidos
+        self,
+        permisos: Optional[Mapping[str, Tuple[bool, bool]]],
+    ):
+        """Aplica la matriz efectiva de permisos al ribbon.
+
+        ``permisos=None`` significa acceso total (solo superadmin). Un mapping
+        contiene (visible, enabled) por item_id; lo ausente queda denegado.
+        ``visible`` y ``enabled`` son independientes: un control visible pero
+        deshabilitado se muestra y no se puede accionar.
+        """
+        acceso_total = permisos is None
         tab_bar = self.ribbon.tabBar()
         primera_tab_visible = None
+
+        def estado(item_id: str) -> Tuple[bool, bool]:
+            if acceso_total:
+                return True, True
+            if not permisos or item_id in SUPERADMIN_ONLY_ITEMS:
+                return False, False
+            return permisos.get(item_id, (False, False))
 
         # Bloquear señales y repintado mientras se reconfiguran todas las pestañas
         tab_bar.blockSignals(True)
@@ -413,49 +464,45 @@ class MainWindow(QMainWindow):
                 grupos_visibles = 0
 
                 for grupo in tab_info["grupos"]:
-                    controles_activos = 0
+                    controles_visibles = 0
 
                     for ctrl in grupo["controles"]:
                         if ctrl["subitems"]:
-                            subitems_activos = 0
+                            # El estado del menú padre es un agregado de sus
+                            # subítems: puede estar parcialmente habilitado.
+                            subitems_visibles = 0
+                            subitems_habilitados = 0
                             for sub in ctrl["subitems"]:
-                                permitido_sub = es_admin or (sub["id"] in ids_permitidos)
-                                if ocultar_sin_permiso:
-                                    sub["action"].setVisible(permitido_sub)
-                                    sub["action"].setEnabled(True)
-                                else:
-                                    sub["action"].setVisible(True)
-                                    sub["action"].setEnabled(permitido_sub)
-                                if permitido_sub:
-                                    subitems_activos += 1
+                                visible_sub, habilitado_sub = estado(sub["id"])
+                                sub["action"].setVisible(visible_sub)
+                                sub["action"].setEnabled(
+                                    visible_sub and habilitado_sub
+                                )
+                                if visible_sub:
+                                    subitems_visibles += 1
+                                    if habilitado_sub:
+                                        subitems_habilitados += 1
 
-                            permitido_ctrl = es_admin or (
-                                ctrl["id"] in ids_permitidos and subitems_activos > 0
-                            )
+                            visible = subitems_visibles > 0
+                            habilitado = subitems_habilitados > 0
                         else:
-                            permitido_ctrl = es_admin or (ctrl["id"] in ids_permitidos)
+                            visible, habilitado = estado(ctrl["id"])
 
                         w = ctrl["widget"]
-                        if ocultar_sin_permiso:
-                            w.setVisible(permitido_ctrl)
-                            w.setEnabled(True)
-                        else:
-                            w.setVisible(True)
-                            w.setEnabled(permitido_ctrl)
+                        w.setVisible(visible)
+                        w.setEnabled(visible and habilitado)
 
-                        if permitido_ctrl:
-                            controles_activos += 1
+                        if visible:
+                            controles_visibles += 1
 
-                    mostrar_grupo = (
-                        (controles_activos > 0) if ocultar_sin_permiso else True
-                    )
+                    mostrar_grupo = controles_visibles > 0
                     grupo["panel"].setVisible(mostrar_grupo)
 
                     if mostrar_grupo:
                         grupos_visibles += 1
 
                 idx = tab_info["tab_index"]
-                tab_visible = (grupos_visibles > 0) if ocultar_sin_permiso else True
+                tab_visible = grupos_visibles > 0
                 tab_bar.setTabVisible(idx, tab_visible)
 
                 if tab_visible and primera_tab_visible is None:
@@ -567,6 +614,17 @@ class MainWindow(QMainWindow):
     # Gestión usuarios / roles / permisos
     # ------------------------------------------------------------------
     def abrir_gestion_roles_permisos(self):
+        # Defensa en profundidad: la acción es privilegiada aunque una matriz
+        # antigua todavía tuviera marcado visible/habilitado el botón.
+        if not self._es_superadmin_actual():
+            QtWidgets.QMessageBox.warning(
+                self,
+                "Acceso denegado",
+                "Solo un usuario con rol Super Administrador puede gestionar "
+                "usuarios, roles y permisos.",
+            )
+            return
+
         dlg = RolesPermisosDialog(self)
         if dlg.exec() == QtWidgets.QDialog.DialogCode.Accepted:
             # Recargar permisos tras cambios

@@ -54,7 +54,7 @@ def load_ribbon_structure(xml_path=None):
             widgets_data = []
             for ctrl_elem in group_elem:
                 tag = _tag_local(ctrl_elem)
-                if tag not in ("button", "menu", "separator"):
+                if tag not in ("button", "menu"):
                     continue
 
                 ctrl_id = ctrl_elem.get("id")
@@ -67,7 +67,8 @@ def load_ribbon_structure(xml_path=None):
                 ctrl_image_path = ctrl_elem.get("imagePath", "")
 
                 sub_items = []
-                # Los menús tienen botones hijos (<button> dentro de <menu>)
+                # Los menús tienen botones hijos (<button> dentro de <menu>).
+                # Los separadores son decorativos y no son permisos controlables.
                 for sub_elem in ctrl_elem:
                     sub_tag = _tag_local(sub_elem)
                     if sub_tag == "button":
@@ -77,12 +78,6 @@ def load_ribbon_structure(xml_path=None):
                             item_counter += 1
                         s_label = sub_elem.get("text", s_id)
                         sub_items.append({"id": s_id, "text": s_label, "tag": "button"})
-                    elif sub_tag == "separator":
-                        s_id = sub_elem.get("id")
-                        if not s_id:
-                            s_id = f"sep_{item_counter}"
-                            item_counter += 1
-                        sub_items.append({"id": s_id, "text": "—", "tag": "separator"})
 
                 widgets_data.append({
                     "id": ctrl_id,

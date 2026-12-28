@@ -1,6 +1,18 @@
 import sqlite3
 import hashlib
 import os
+import sys
+
+# Permite ejecutar ``python db/database.py`` directamente.
+if __package__ in (None, ""):
+    sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+
+from db.permissions import (
+    DEFAULT_VISIBLE_TABS,
+    build_default_permission_rows,
+    permission_ids,
+)
+from ui.config_loader import load_ribbon_structure
 
 DB_PATH = os.path.join(os.path.dirname(os.path.dirname(__file__)), "abacus.db")
 
@@ -14,6 +26,53 @@ def hash_password(password: str) -> str:
     # Simple secure hashing with SHA-256 and salt
     salt = "abacus_secure_salt_2026"
     return hashlib.sha256((salt + password).encode("utf-8")).hexdigest()
+
+def seed_default_permissions(cursor, roles_map, structure):
+    """Garantiza una matriz explícita para los roles integrados.
+
+    - Si el rol ya tiene filas con IDs vigentes del XML, se respeta su
+      configuración (incluido un "todo denegado" intencional).
+    - Si no tiene filas, o solo conserva los IDs obsoletos de la semilla
+      antigua (``tab_admin``, ``btn_guardar``), se crea/migra su matriz por
+      defecto completa y coherente con el XML actual.
+    - Los roles personalizados nunca reciben permisos automáticamente.
+    """
+    valid_ids = set(permission_ids(structure))
+
+    for role_name in DEFAULT_VISIBLE_TABS:
+        role_id = roles_map.get(role_name)
+        if role_id is None:
+            continue
+
+        cursor.execute(
+            "SELECT item_id FROM rol_permisos_menu WHERE rol_id = ?",
+            (role_id,),
+        )
+        existentes = [row["item_id"] for row in cursor.fetchall()]
+
+        if any(item_id in valid_ids for item_id in existentes):
+            # Matriz ya configurada: no sobrescribir personalizaciones.
+            continue
+
+        if existentes:
+            # Semilla heredada con IDs que ya no existen en el ribbon actual.
+            cursor.execute(
+                "DELETE FROM rol_permisos_menu WHERE rol_id = ?",
+                (role_id,),
+            )
+
+        rows = build_default_permission_rows(structure, role_name)
+        cursor.executemany(
+            """
+            INSERT INTO rol_permisos_menu (rol_id, item_id, visible, enabled)
+            VALUES (?, ?, ?, ?)
+            """,
+            [
+                (role_id, item_id, 1 if visible else 0, 1 if enabled else 0)
+                for item_id, visible, enabled in rows
+            ],
+        )
+
 
 def init_db():
     conn = get_connection()
@@ -89,27 +148,10 @@ def init_db():
 
     conn.commit()
 
-    # Seed some default permissions for 'Operador' and 'Consulta' if empty
-    # For instance, Operador cannot see Admin tab
-    cursor.execute("SELECT COUNT(*) as cnt FROM rol_permisos_menu WHERE rol_id = ?", (operador_role_id,))
-    if cursor.fetchone()["cnt"] == 0:
-        # Deny admin tab for operador
-        cursor.execute("""
-            INSERT INTO rol_permisos_menu (rol_id, item_id, visible, enabled)
-            VALUES (?, ?, 0, 0)
-        """, (operador_role_id, "tab_admin"))
-
-    cursor.execute("SELECT COUNT(*) as cnt FROM rol_permisos_menu WHERE rol_id = ?", (consulta_role_id,))
-    if cursor.fetchone()["cnt"] == 0:
-        # Deny admin tab and editing buttons for consulta
-        cursor.execute("""
-            INSERT INTO rol_permisos_menu (rol_id, item_id, visible, enabled)
-            VALUES (?, ?, 0, 0)
-        """, (consulta_role_id, "tab_admin"))
-        cursor.execute("""
-            INSERT INTO rol_permisos_menu (rol_id, item_id, visible, enabled)
-            VALUES (?, ?, 1, 0)
-        """, (consulta_role_id, "btn_guardar"))
+    # Matriz explícita por defecto para los roles integrados. Solo se crea o
+    # migra cuando el rol carece de una configuración vigente.
+    structure = load_ribbon_structure()
+    seed_default_permissions(cursor, roles_map, structure)
 
     conn.commit()
     conn.close()

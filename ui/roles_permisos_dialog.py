@@ -21,6 +21,7 @@ from PySide6.QtUiTools import QUiLoader
 from PySide6.QtCore import QFile
 
 from db.database import get_connection, hash_password
+from db.permissions import SUPERADMIN_ONLY_ITEMS
 
 
 class RolesPermisosDialog(QtWidgets.QDialog):
@@ -28,6 +29,7 @@ class RolesPermisosDialog(QtWidgets.QDialog):
         super().__init__(parent)
         self.ribbon_structure = None
         self.current_user_data = None
+        self._perm_role_es_superadmin = False
 
         # Cargar UI
         self.cargar_ui()
@@ -284,6 +286,11 @@ class RolesPermisosDialog(QtWidgets.QDialog):
 
         conn = get_connection()
         cursor = conn.cursor()
+        cursor.execute("SELECT es_superadmin FROM roles WHERE id = ?", (role_id,))
+        role_row = cursor.fetchone()
+        self._perm_role_es_superadmin = bool(
+            role_row and role_row["es_superadmin"] == 1
+        )
         cursor.execute("SELECT item_id, visible, enabled FROM rol_permisos_menu WHERE rol_id = ?", (role_id,))
         perms = {
             row["item_id"]: {"visible": bool(row["visible"]), "enabled": bool(row["enabled"])}
@@ -294,9 +301,23 @@ class RolesPermisosDialog(QtWidgets.QDialog):
         if self.ribbon_structure and "tabs" in self.ribbon_structure:
             self.build_permissions_tree_recursive(self.ui.treePermissions.invisibleRootItem(),
                                                    self.ribbon_structure["tabs"], perms)
+
+        # Reflejar estados parciales reales (Checked/PartiallyChecked/Unchecked)
+        # en padres aunque la BD solo almacene booleanos.
+        root = self.ui.treePermissions.invisibleRootItem()
+        for column in (1, 2):
+            for i in range(root.childCount()):
+                self._refresh_item_state(root.child(i), column)
+
         self.ui.treePermissions.blockSignals(False)
 
     def build_permissions_tree_recursive(self, parent_item, tabs_data, perms):
+        # Fail-closed: lo ausente solo se considera concedido para superadmin.
+        # Para cualquier otro rol, un elemento no configurado aparece desmarcado.
+        perm_por_defecto = {
+            "visible": self._perm_role_es_superadmin,
+            "enabled": self._perm_role_es_superadmin,
+        }
         for tab in tabs_data:
             tab_id = tab["id"]
             tab_title = tab["title"]
@@ -306,7 +327,7 @@ class RolesPermisosDialog(QtWidgets.QDialog):
             tab_item.setData(0, QtCore.Qt.ItemDataRole.UserRole, {"type": "tab", "id": tab_id})
             tab_item.setFlags(tab_item.flags() | QtCore.Qt.ItemFlag.ItemIsUserCheckable | QtCore.Qt.ItemFlag.ItemIsEnabled)
 
-            perm = perms.get(tab_id, {"visible": True, "enabled": True})
+            perm = perms.get(tab_id, perm_por_defecto)
             tab_item.setCheckState(1, QtCore.Qt.CheckState.Checked if perm["visible"] else QtCore.Qt.CheckState.Unchecked)
             tab_item.setCheckState(2, QtCore.Qt.CheckState.Checked if perm["enabled"] else QtCore.Qt.CheckState.Unchecked)
 
@@ -319,7 +340,7 @@ class RolesPermisosDialog(QtWidgets.QDialog):
                 group_item.setData(0, QtCore.Qt.ItemDataRole.UserRole, {"type": "group", "id": group_id})
                 group_item.setFlags(group_item.flags() | QtCore.Qt.ItemFlag.ItemIsUserCheckable | QtCore.Qt.ItemFlag.ItemIsEnabled)
 
-                perm = perms.get(group_id, {"visible": True, "enabled": True})
+                perm = perms.get(group_id, perm_por_defecto)
                 group_item.setCheckState(1, QtCore.Qt.CheckState.Checked if perm["visible"] else QtCore.Qt.CheckState.Unchecked)
                 group_item.setCheckState(2, QtCore.Qt.CheckState.Checked if perm["enabled"] else QtCore.Qt.CheckState.Unchecked)
 
@@ -334,7 +355,13 @@ class RolesPermisosDialog(QtWidgets.QDialog):
                     widget_item.setData(0, QtCore.Qt.ItemDataRole.UserRole, {"type": w_tag, "id": w_id})
                     widget_item.setFlags(widget_item.flags() | QtCore.Qt.ItemFlag.ItemIsUserCheckable | QtCore.Qt.ItemFlag.ItemIsEnabled)
 
-                    perm = perms.get(w_id, {"visible": True, "enabled": True})
+                    perm = perms.get(w_id, perm_por_defecto)
+                    if (not self._perm_role_es_superadmin
+                            and w_id in SUPERADMIN_ONLY_ITEMS):
+                        # Acción reservada: no puede delegarse a otros roles.
+                        perm = {"visible": False, "enabled": False}
+                        w_text = f"{w_text} (solo SuperAdmin)"
+                        widget_item.setText(0, f"{icon} {w_text}")
                     widget_item.setCheckState(1, QtCore.Qt.CheckState.Checked if perm["visible"] else QtCore.Qt.CheckState.Unchecked)
                     widget_item.setCheckState(2, QtCore.Qt.CheckState.Checked if perm["enabled"] else QtCore.Qt.CheckState.Unchecked)
 
@@ -349,7 +376,7 @@ class RolesPermisosDialog(QtWidgets.QDialog):
                             sub_item_widget.setData(0, QtCore.Qt.ItemDataRole.UserRole, {"type": s_tag, "id": s_id})
                             sub_item_widget.setFlags(sub_item_widget.flags() | QtCore.Qt.ItemFlag.ItemIsUserCheckable | QtCore.Qt.ItemFlag.ItemIsEnabled)
 
-                            perm = perms.get(s_id, {"visible": True, "enabled": True})
+                            perm = perms.get(s_id, perm_por_defecto)
                             sub_item_widget.setCheckState(1, QtCore.Qt.CheckState.Checked if perm["visible"] else QtCore.Qt.CheckState.Unchecked)
                             sub_item_widget.setCheckState(2, QtCore.Qt.CheckState.Checked if perm["enabled"] else QtCore.Qt.CheckState.Unchecked)
 
@@ -370,15 +397,13 @@ class RolesPermisosDialog(QtWidgets.QDialog):
             child.setCheckState(column, state)
             self.propagate_to_children(child, column, state)
 
-    def update_parent_state(self, child_item, column):
-        parent = child_item.parent()
-        if not parent:
-            return
+    def _compute_parent_state(self, parent_item, column):
+        """Estado agregado de un padre a partir de sus hijos."""
         checked_count = 0
         unchecked_count = 0
         partial_count = 0
-        for i in range(parent.childCount()):
-            sibling = parent.child(i)
+        for i in range(parent_item.childCount()):
+            sibling = parent_item.child(i)
             state = sibling.checkState(column)
             if state == QtCore.Qt.CheckState.Checked:
                 checked_count += 1
@@ -387,11 +412,23 @@ class RolesPermisosDialog(QtWidgets.QDialog):
             elif state == QtCore.Qt.CheckState.PartiallyChecked:
                 partial_count += 1
         if partial_count > 0 or (checked_count > 0 and unchecked_count > 0):
-            parent.setCheckState(column, QtCore.Qt.CheckState.PartiallyChecked)
-        elif checked_count > 0:
-            parent.setCheckState(column, QtCore.Qt.CheckState.Checked)
-        else:
-            parent.setCheckState(column, QtCore.Qt.CheckState.Unchecked)
+            return QtCore.Qt.CheckState.PartiallyChecked
+        if checked_count > 0:
+            return QtCore.Qt.CheckState.Checked
+        return QtCore.Qt.CheckState.Unchecked
+
+    def _refresh_item_state(self, item, column):
+        """Recalcula de abajo hacia arriba el estado de todos los padres."""
+        for i in range(item.childCount()):
+            self._refresh_item_state(item.child(i), column)
+        if item.childCount() > 0:
+            item.setCheckState(column, self._compute_parent_state(item, column))
+
+    def update_parent_state(self, child_item, column):
+        parent = child_item.parent()
+        if not parent:
+            return
+        parent.setCheckState(column, self._compute_parent_state(parent, column))
         self.update_parent_state(parent, column)
 
     def save_permissions(self):
